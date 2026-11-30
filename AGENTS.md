@@ -1,5 +1,7 @@
 # RustDesk Guide
 
+> **[EXABIT-START]** Para qualquer modificação neste fork, leia e siga obrigatoriamente [`EXABIT_AGENTS.md`](EXABIT_AGENTS.md) e registre as mudanças em [`EXABIT_CHANGELOG.md`](EXABIT_CHANGELOG.md). **[EXABIT-END]**
+
 ## Project Layout
 
 ### Directory Structure

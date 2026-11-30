@@ -39,13 +39,11 @@ class _AddressBookState extends State<AddressBook> {
 
   @override
   Widget build(BuildContext context) => Obx(() {
-        if (!gFFI.userModel.isLogin) {
-          return Center(
-              child: ElevatedButton(
-                  onPressed: loginDialog, child: Text(translate("Login"))));
-        } else if (gFFI.userModel.networkError.isNotEmpty) {
+        // [EXABIT-START] Allow Address Book in local mode without login
+        if (gFFI.userModel.isLogin && gFFI.userModel.networkError.isNotEmpty) {
           return netWorkErrorWidget();
         } else {
+        // [EXABIT-END]
           return Column(
             children: [
               // NOT use Offstage to wrap LinearProgressIndicator

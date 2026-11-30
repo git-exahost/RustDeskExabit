@@ -288,9 +288,11 @@ impl UI {
         crate::using_public_server()
     }
 
+    // [EXABIT-START] Support exabit-client-only compile-time incoming-only mode
     fn is_incoming_only(&self) -> bool {
-        hbb_common::config::is_incoming_only()
+        crate::is_incoming_only()
     }
+    // [EXABIT-END]
 
     pub fn is_outgoing_only(&self) -> bool {
         hbb_common::config::is_outgoing_only()

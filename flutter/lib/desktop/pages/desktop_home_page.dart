@@ -439,6 +439,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         await start_service(true);
       });
     }
+    // [EXABIT-START] Disabled online update card and lower-version upgrade card
     if (systemError.isNotEmpty) {
       return buildInstallCard("", systemError, "", () {});
     }
@@ -453,6 +454,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         });
       }
     } else if (isMacOS) {
+    // [EXABIT-END]
       final isOutgoingOnly = bind.isOutgoingOnly();
       if (!(isOutgoingOnly || bind.mainIsCanScreenRecording(prompt: false))) {
         return buildInstallCard("Permissions", "config_screen", "Configure",

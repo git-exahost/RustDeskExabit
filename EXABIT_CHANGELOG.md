@@ -1,0 +1,35 @@
+# Exabit Changelog (`RustDeskExabit`)
+
+Registro de todas as customizações aplicadas sobre o projeto oficial `rustdesk/rustdesk` (`upstream`).
+Toda alteração listada aqui possui marcadores `[EXABIT-START]` / `[EXABIT-END]` no código-fonte.
+
+---
+
+## [1.5.3-exabit]
+
+### `[Exabit Branding]` Logo da Exabit na Tela Principal
+- **Objetivo:** Exibir a identidade visual da Exabit acima de **"Your Desktop" / "Sua Área de Trabalho"** via mecanismo nativo `loadLogo()`.
+- **Arquivos:**
+  - `flutter/assets/logo.png` (copiada de `flutter/ios/Runner/Assets.xcassets/Logo/Logo Exabit.png`)
+
+### `[Disable Auto-Update]` Desativação de Atualização Automática e Status de Versão
+- **Objetivo:** Impedir verificações automáticas de atualização online e ocultar o card rosa **"Status / Sua instalação está com uma versão desatualizada."** quando há outra versão instalada no Windows.
+- **Arquivos:**
+  - `flutter/lib/desktop/pages/desktop_home_page.dart` (`buildHelpCards`: removidos cards de `updateUrl` e `mainIsInstalledLowerVersion()`)
+  - `flutter/lib/common.dart` (`checkUpdate()`: transformado em no-op)
+  - `src/common.rs` (`check_software_update()`: retorno antecipado sem spawn de thread)
+
+### `[Local Address Book]` Lista de Endereços 100% Local (sem Login / sem Servidor Pro)
+- **Objetivo:** Permitir o uso da aba **Lista de endereços** (peers, tags e cores) persistida localmente via `mainLoadAb()` / `mainSaveAb()` sem exigir login em servidor Pro (porta `21114`).
+- **Arquivos:**
+  - `flutter/lib/common/widgets/address_book.dart` (removido bloqueio `!gFFI.userModel.isLogin`)
+  - `flutter/lib/models/ab_model.dart` (`loadCache()`, `pullAb()`, `_ensureLocalAb()`, `LegacyAb.pullAbImpl()`, `LegacyAb.pushAb()`)
+
+### `[Client-Only]` Build Exclusiva para Clientes (`RustDesk Clientes Exabit <versão>.exe`)
+- **Objetivo:** Gerar uma variante exclusiva para instalação nos computadores de clientes, apenas para recebimento de suporte (`incoming-only`), ocultando **"Controle um Computador Remoto"**, **"Favoritos"**, **"Descobertos"**, **"Lista de endereços"**, **"Dispositivos acessíveis"**, **busca**, **selecionar** e **alterar visualização**, e bloqueando conexões de saída no núcleo Rust.
+- **Arquivos:**
+  - `Cargo.toml` (adicionada feature opcional `exabit-client-only = []`)
+  - `src/common.rs` (função `pub fn is_incoming_only() -> bool`)
+  - `src/flutter_ffi.rs`, `src/client.rs`, `src/ui.rs` (uso de `crate::is_incoming_only()`)
+  - `scripts/build_exabit.ps1` (script de build para gerar `rustdesk-1.5.3-install.exe` e `RustDesk Clientes Exabit 1.5.3.exe`)
+  - `EXABIT_AGENTS.md`, `EXABIT_CHANGELOG.md`, `GEMINI.md`, `AGENTS.md` (documentação para agentes de IA)

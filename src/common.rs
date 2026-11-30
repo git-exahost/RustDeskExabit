@@ -1066,9 +1066,16 @@ pub fn is_modifier(evt: &KeyEvent) -> bool {
     }
 }
 
+// [EXABIT-START] Disabled automatic update check
 pub fn check_software_update() {
     // Automatic update check disabled.
 }
+
+#[inline]
+pub fn is_incoming_only() -> bool {
+    cfg!(feature = "exabit-client-only") || config::is_incoming_only()
+}
+// [EXABIT-END]
 
 pub(crate) fn release_id_from_update_url(update_url: &str) -> ResultType<String> {
     let url = url::Url::parse(update_url)?;

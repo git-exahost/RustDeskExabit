@@ -433,7 +433,9 @@ impl Client {
         (i32, String),
         bool,
     )> {
-        if config::is_incoming_only() && !is_switch_sides_back(conn_type, &interface).await {
+        // [EXABIT-START] Support exabit-client-only compile-time incoming-only mode
+        if crate::is_incoming_only() && !is_switch_sides_back(conn_type, &interface).await {
+        // [EXABIT-END]
             bail!("Incoming only mode");
         }
         // to-do: remember the port for each peer, so that we can retry easier
@@ -4682,7 +4684,9 @@ pub async fn handle_hash(
         }
         // Incoming-only may connect out solely for a verified switch-back;
         // never fall through to password login, including on repeated hashes.
-        if config::is_incoming_only() {
+        // [EXABIT-START] Support exabit-client-only compile-time incoming-only mode
+        if crate::is_incoming_only() {
+        // [EXABIT-END]
             interface.msgbox("error", "Connection Error", "Incoming only mode", "");
             let mut misc = Misc::new();
             misc.set_close_reason(

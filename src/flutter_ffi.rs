@@ -2554,9 +2554,11 @@ pub fn main_support_remove_wallpaper() -> bool {
     support_remove_wallpaper()
 }
 
+// [EXABIT-START] Support exabit-client-only compile-time incoming-only mode
 pub fn is_incoming_only() -> SyncReturn<bool> {
-    SyncReturn(config::is_incoming_only())
+    SyncReturn(crate::is_incoming_only())
 }
+// [EXABIT-END]
 
 pub fn is_outgoing_only() -> SyncReturn<bool> {
     SyncReturn(config::is_outgoing_only())

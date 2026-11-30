@@ -116,11 +116,31 @@ class AbModel {
   /// If `force` is `ForcePullAb.listAndCurrent`, the function will pull the list of address books, current address book, and try initialize personal address book.
   /// If `force` is `ForcePullAb.current`, the function will only pull the current address book.
   /// If `quiet` is true, the function will not display any notifications or errors.
+  // [EXABIT-START] Local Address Book fallback when not logged in
+  Future<void> _ensureLocalAb() async {
+    if (addressbooks.isEmpty) {
+      await loadCache();
+    }
+    if (addressbooks.isEmpty) {
+      addressbooks[_legacyAddressBookName] = LegacyAb();
+      legacyMode.value = true;
+      _currentName.value = _legacyAddressBookName;
+      listInitialized = true;
+      addressbooks[_legacyAddressBookName]?.initialized = true;
+      _saveCache();
+    }
+  }
+
   var _pulling = false;
   Future<void> pullAb(
       {required ForcePullAb? force, required bool quiet}) async {
     if (bind.isDisableAb()) return;
-    if (!gFFI.userModel.isLogin) return;
+    if (!gFFI.userModel.isLogin) {
+      await _ensureLocalAb();
+      _refreshTab();
+      return;
+    }
+  // [EXABIT-END]
     if (gFFI.userModel.networkError.isNotEmpty) return;
     if (_pulling) return;
     if (force == null && _pulledOnce) {
@@ -638,23 +658,35 @@ class AbModel {
     }
   }
 
+  // [EXABIT-START] Load local Address Book cache even when access_token is empty
   Future<void> loadCache() async {
     try {
       if (_cacheLoadOnceFlag || currentAbLoading.value) return;
       _cacheLoadOnceFlag = true;
       final access_token = bind.mainGetLocalOption(key: 'access_token');
-      if (access_token.isEmpty) return;
       final cache = await bind.mainLoadAb();
       if (currentAbLoading.value) return;
-      final data = jsonDecode(cache);
-      if (data == null || data['access_token'] != access_token) return;
-      _deserializeCache(data);
-      legacyMode.value = addressbooks.containsKey(_legacyAddressBookName);
-      trySetCurrentToLast();
+      if (cache.isNotEmpty) {
+        final data = jsonDecode(cache);
+        if (data != null && (data['access_token'] ?? '') == access_token) {
+          _deserializeCache(data);
+          legacyMode.value = addressbooks.containsKey(_legacyAddressBookName);
+          trySetCurrentToLast();
+          return;
+        }
+      }
+      if (access_token.isEmpty) {
+        addressbooks[_legacyAddressBookName] = LegacyAb();
+        legacyMode.value = true;
+        _currentName.value = _legacyAddressBookName;
+        listInitialized = true;
+        addressbooks[_legacyAddressBookName]?.initialized = true;
+      }
     } catch (e) {
       debugPrint("load ab cache: $e");
     }
   }
+  // [EXABIT-END]
 
   _deserializeCache(dynamic data) {
     if (data == null) return;
@@ -1006,6 +1038,11 @@ class LegacyAb extends BaseAb {
 
   @override
   Future<bool> pullAbImpl({quiet = false}) async {
+    // [EXABIT-START] Local Address Book mode: skip HTTP pull when not logged in
+    if (!gFFI.userModel.isLogin) {
+      return true;
+    }
+    // [EXABIT-END]
     bool ret = false;
     final api = "${await bind.mainGetApiServer()}/api/ab";
     int? statusCode;
@@ -1055,7 +1092,12 @@ class LegacyAb extends BaseAb {
   Future<bool> pushAb(
       {bool toastIfFail = true, bool toastIfSucc = true}) async {
     debugPrint("pushAb: toastIfFail:$toastIfFail, toastIfSucc:$toastIfSucc");
-    if (!gFFI.userModel.isLogin) return false;
+    // [EXABIT-START] Local Address Book mode: save locally instead of HTTP push
+    if (!gFFI.userModel.isLogin) {
+      gFFI.abModel._saveCache();
+      return true;
+    }
+    // [EXABIT-END]
     pushError.value = '';
     bool ret = false;
     try {

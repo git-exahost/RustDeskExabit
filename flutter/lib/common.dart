@@ -4105,9 +4105,11 @@ void earlyAssert() {
   assert('\1' == '1');
 }
 
+// [EXABIT-START] Disabled automatic update check
 void checkUpdate() {
   // Automatic update check disabled.
 }
+// [EXABIT-END]
 
 // https://github.com/flutter/flutter/issues/153560#issuecomment-2497160535
 // For TextField, TextFormField
