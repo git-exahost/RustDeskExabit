@@ -83,10 +83,10 @@ function Invoke-ExabitBuild {
 }
 
 if ($Variant -eq "full" -or $Variant -eq "all") {
-    Invoke-ExabitBuild -ExtraFeatures "" -OutputExeName "rustdesk-$Version-install.exe"
+    Invoke-ExabitBuild -ExtraFeatures "" -OutputExeName "RustDesk-Exabit-$Version-install.exe"
 }
 
 if ($Variant -eq "client" -or $Variant -eq "all") {
-    Invoke-ExabitBuild -ExtraFeatures "exabit-client-only" -OutputExeName "RustDesk Clientes Exabit $Version.exe"
+    Invoke-ExabitBuild -ExtraFeatures "exabit-client-only" -OutputExeName "RustDesk-Clientes-Exabit-$Version-install.exe"
 }
 # [EXABIT-END]

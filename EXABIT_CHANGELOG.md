@@ -25,11 +25,11 @@ Toda alteração listada aqui possui marcadores `[EXABIT-START]` / `[EXABIT-END]
   - `flutter/lib/common/widgets/address_book.dart` (removido bloqueio `!gFFI.userModel.isLogin`)
   - `flutter/lib/models/ab_model.dart` (`loadCache()`, `pullAb()`, `_ensureLocalAb()`, `LegacyAb.pullAbImpl()`, `LegacyAb.pushAb()`)
 
-### `[Client-Only]` Build Exclusiva para Clientes (`RustDesk Clientes Exabit <versão>.exe`)
+### `[Client-Only]` Build Exclusiva para Clientes (`RustDesk-Clientes-Exabit-<versão>-install.exe`)
 - **Objetivo:** Gerar uma variante exclusiva para instalação nos computadores de clientes, apenas para recebimento de suporte (`incoming-only`), ocultando **"Controle um Computador Remoto"**, **"Favoritos"**, **"Descobertos"**, **"Lista de endereços"**, **"Dispositivos acessíveis"**, **busca**, **selecionar** e **alterar visualização**, e bloqueando conexões de saída no núcleo Rust.
 - **Arquivos:**
   - `Cargo.toml` (adicionada feature opcional `exabit-client-only = []`)
   - `src/common.rs` (função `pub fn is_incoming_only() -> bool`)
   - `src/flutter_ffi.rs`, `src/client.rs`, `src/ui.rs` (uso de `crate::is_incoming_only()`)
-  - `scripts/build_exabit.ps1` (script de build para gerar `rustdesk-1.5.3-install.exe` e `RustDesk Clientes Exabit 1.5.3.exe`)
+  - `scripts/build_exabit.ps1` (script de build para gerar `RustDesk-Exabit-1.5.3-install.exe` e `RustDesk-Clientes-Exabit-1.5.3-install.exe`)
   - `EXABIT_AGENTS.md`, `EXABIT_CHANGELOG.md`, `GEMINI.md`, `AGENTS.md` (documentação para agentes de IA)

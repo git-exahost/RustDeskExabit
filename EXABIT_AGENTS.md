@@ -46,11 +46,11 @@ Durante conflitos de merge, procure por `[EXABIT-START]` nos arquivos em conflit
 
 Use o script [`scripts/build_exabit.ps1`](scripts/build_exabit.ps1) (que aplica o mapeamento temporário `subst R:` para evitar erro do `gen_snapshot` com acentuação no caminho `Soluções`):
 
-- **Versão Completa (Admin — `rustdesk-1.5.3-install.exe`):**
+- **Versão Completa (Admin — `RustDesk-Exabit-1.5.3-install.exe`):**
   ```powershell
   .\scripts\build_exabit.ps1 -Variant full
   ```
-- **Versão Exclusiva para Clientes (`RustDesk Clientes Exabit 1.5.3.exe`):**
+- **Versão Exclusiva para Clientes (`RustDesk-Clientes-Exabit-1.5.3-install.exe`):**
   ```powershell
   .\scripts\build_exabit.ps1 -Variant client
   ```
