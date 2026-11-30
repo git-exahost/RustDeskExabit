@@ -25,6 +25,11 @@ Toda alteração listada aqui possui marcadores `[EXABIT-START]` / `[EXABIT-END]
   - `flutter/lib/common/widgets/address_book.dart` (removido bloqueio `!gFFI.userModel.isLogin`)
   - `flutter/lib/models/ab_model.dart` (`loadCache()`, `pullAb()`, `_ensureLocalAb()`, `LegacyAb.pullAbImpl()`, `LegacyAb.pushAb()`)
 
+### `[Hide Accessible Devices Tab (Temporário)]` Ocultação da 5ª Aba (Dispositivos Acessíveis)
+- **Objetivo:** Ocultar temporariamente a 5ª aba (**Dispositivos acessíveis** / `MyGroup`) na interface enquanto não há servidor de API implementado, evitando exibir uma aba inativa apenas com o botão de Login. Esta alteração é **temporária** e deverá ser revertida em um futuro próximo quando a API no servidor for implementada.
+- **Arquivos:**
+  - `flutter/lib/models/peer_tab_model.dart` (`isEnabled[4]` definido como `false` temporariamente)
+
 ### `[Client-Only]` Build Exclusiva para Clientes (`RustDesk-Clientes-Exabit-<versão>-install.exe`)
 - **Objetivo:** Gerar uma variante exclusiva para instalação nos computadores de clientes, apenas para recebimento de suporte (`incoming-only`), ocultando **"Controle um Computador Remoto"**, **"Favoritos"**, **"Descobertos"**, **"Lista de endereços"**, **"Dispositivos acessíveis"**, **busca**, **selecionar** e **alterar visualização**, e bloqueando conexões de saída no núcleo Rust.
 - **Arquivos:**
