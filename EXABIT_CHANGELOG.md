@@ -33,3 +33,4 @@ Toda alteração listada aqui possui marcadores `[EXABIT-START]` / `[EXABIT-END]
   - `src/flutter_ffi.rs`, `src/client.rs`, `src/ui.rs` (uso de `crate::is_incoming_only()`)
   - `scripts/build_exabit.ps1` (script de build para gerar `RustDesk-Exabit-1.5.3-install.exe` e `RustDesk-Clientes-Exabit-1.5.3-install.exe`)
   - `EXABIT_AGENTS.md`, `EXABIT_CHANGELOG.md`, `GEMINI.md`, `AGENTS.md` (documentação para agentes de IA)
+  - `README.md` (aviso de fork não oficial do `rustdesk/rustdesk` e conformidade com a licença `AGPL-3.0`)

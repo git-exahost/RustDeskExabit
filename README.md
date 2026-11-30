@@ -1,3 +1,17 @@
+<!-- [EXABIT-START] Official fork notice and AGPL-3.0 compliance -->
+> [!IMPORTANT]
+> **Fork Não Oficial — Exabit Soluções em TI (`RustDeskExabit`)**
+>
+> Este repositório é um **fork** do projeto oficial [**rustdesk/rustdesk**](https://github.com/rustdesk/rustdesk), mantido pela **Exabit Soluções em TI**, sem afiliação ou endosso oficial da equipe RustDesk.
+>
+> - **Licença:** Mantida integralmente sob **GNU Affero General Public License v3.0 (AGPL-3.0)** ([`LICENCE`](LICENCE)), com todo o código-fonte modificado disponibilizado publicamente neste repositório.
+> - **Alterações em relação ao projeto oficial:** Documentadas em [`EXABIT_CHANGELOG.md`](EXABIT_CHANGELOG.md) e marcadas no código com `[EXABIT-START]` / `[EXABIT-END]` conforme [`EXABIT_AGENTS.md`](EXABIT_AGENTS.md).
+> - **Downloads (Windows x64):**
+>   - `RustDesk-Exabit-1.5.3-install.exe`: versão completa com a marca da EXABIT e Lista de Endereços local.
+>   - `RustDesk-Clientes-Exabit-1.5.3-install.exe`: versão **exclusiva para clientes da EXABIT** (somente para recebimento de suporte remoto).
+>   - Acesse em [**Releases**](https://github.com/git-exahost/RustDeskExabit/releases).
+<!-- [EXABIT-END] -->
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •
