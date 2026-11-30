@@ -31,11 +31,12 @@ Toda alteração listada aqui possui marcadores `[EXABIT-START]` / `[EXABIT-END]
   - `flutter/lib/models/peer_tab_model.dart` (`isEnabled[4]` definido como `false` temporariamente)
 
 ### `[Client-Only]` Build Exclusiva para Clientes (`RustDesk-Clientes-Exabit-<versão>-install.exe`)
-- **Objetivo:** Gerar uma variante exclusiva para instalação nos computadores de clientes, apenas para recebimento de suporte (`incoming-only`), ocultando **"Controle um Computador Remoto"**, **"Favoritos"**, **"Descobertos"**, **"Lista de endereços"**, **"Dispositivos acessíveis"**, **busca**, **selecionar** e **alterar visualização**, e bloqueando conexões de saída no núcleo Rust.
+- **Objetivo:** Gerar uma variante exclusiva para instalação nos computadores de clientes, apenas para recebimento de suporte (`incoming-only`), ocultando **"Controle um Computador Remoto"**, **"Favoritos"**, **"Descobertos"**, **"Lista de endereços"**, **"Dispositivos acessíveis"**, **busca**, **selecionar**, **alterar visualização** e o botão **Sair** (`Quit`), mantendo habilitada a opção **Trocar de lado** (`Switch Sides` / `is_switch_sides_back`) durante sessões de suporte e bloqueando outras conexões de saída no núcleo Rust.
 - **Arquivos:**
   - `Cargo.toml` (adicionada feature opcional `exabit-client-only = []`)
   - `src/common.rs` (função `pub fn is_incoming_only() -> bool`)
-  - `src/flutter_ffi.rs`, `src/client.rs`, `src/ui.rs` (uso de `crate::is_incoming_only()`)
+  - `src/flutter_ffi.rs`, `src/client.rs`, `src/ui.rs` (uso de `crate::is_incoming_only()`; `is_switch_sides_back` mantido ativo)
+  - `flutter/lib/desktop/pages/desktop_home_page.dart` (ocultado botão `Quit` / **Sair** quando `bind.isIncomingOnly()`)
   - `scripts/build_exabit.ps1` (script de build para gerar `RustDesk-Exabit-1.5.3-install.exe` e `RustDesk-Clientes-Exabit-1.5.3-install.exe`)
   - `EXABIT_AGENTS.md`, `EXABIT_CHANGELOG.md`, `GEMINI.md`, `AGENTS.md` (documentação para agentes de IA)
   - `README.md` (aviso de fork não oficial do `rustdesk/rustdesk` e conformidade com a licença `AGPL-3.0`)

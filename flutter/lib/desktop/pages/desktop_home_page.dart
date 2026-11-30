@@ -541,23 +541,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         );
       }
     }
+    // [EXABIT-START] Hide Quit button in client-only (incoming-only) mode
+    // (Switch Sides remains enabled via is_switch_sides_back in client.rs)
     if (bind.isIncomingOnly()) {
-      final quitButtonText =
-          bind.mainGetBuildinOption(key: kOptionQuitButtonText).trim();
-      return Align(
-        alignment: Alignment.centerRight,
-        child: OutlinedButton(
-          onPressed: () {
-            SystemNavigator.pop(); // Close the application
-            // https://github.com/flutter/flutter/issues/66631
-            if (isWindows) {
-              exit(0);
-            }
-          },
-          child: Text(quitButtonText.isEmpty ? translate('Quit') : quitButtonText),
-        ),
-      ).marginAll(14);
+      return Container();
     }
+    // [EXABIT-END]
     return Container();
   }
 
