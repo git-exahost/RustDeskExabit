@@ -188,31 +188,15 @@ List<Widget> ServerConfigImportExportWidgets(
     });
   }
 
-  export() {
-    // [EXABIT-START] Do not export Server Key to clipboard
-    final text = ServerConfig(
-            idServer: controllers[0].text.trim(),
-            relayServer: controllers[1].text.trim(),
-            apiServer: controllers[2].text.trim(),
-            key: '')
-        .encode();
-    // [EXABIT-END]
-    debugPrint("ServerConfig export: $text");
-    Clipboard.setData(ClipboardData(text: text));
-    showToast(translate('Export server configuration successfully'));
-  }
-
+  // [EXABIT-START] Disabled Export Server Config button
   return [
     Tooltip(
       message: translate('Import server config'),
       child: IconButton(
           icon: Icon(Icons.paste, color: Colors.grey), onPressed: import),
     ),
-    Tooltip(
-        message: translate('Export Server Config'),
-        child: IconButton(
-            icon: Icon(Icons.copy, color: Colors.grey), onPressed: export))
   ];
+  // [EXABIT-END]
 }
 
 List<(String, String)> otherDefaultSettings() {
