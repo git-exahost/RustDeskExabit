@@ -110,7 +110,11 @@ void showServerSettingsWithValue(
 
     Widget buildField(
         String label, TextEditingController controller, String errorMsg,
-        {String? Function(String?)? validator, bool autofocus = false}) {
+        {String? Function(String?)? validator,
+        bool autofocus = false,
+        // [EXABIT-START] Support masked password-style field for Server Key
+        bool obscureText = false}) {
+      // [EXABIT-END]
       if (isDesktop || isWeb) {
         return Row(
           children: [
@@ -129,6 +133,7 @@ void showServerSettingsWithValue(
                 showLabelText: false,
                 validator: validator,
                 autofocus: autofocus,
+                obscureText: obscureText,
               ).workaroundFreezeLinuxMint(),
             ),
           ],
@@ -140,6 +145,7 @@ void showServerSettingsWithValue(
         controller: controller,
         errorMsg: errorMsg,
         validator: validator,
+        obscureText: obscureText,
       ).workaroundFreezeLinuxMint();
     }
 
@@ -190,7 +196,9 @@ void showServerSettingsWithValue(
                     ),
                   ),
                   SizedBox(height: 8),
-                  buildField('Key', keyCtrl, ''),
+                  // [EXABIT-START] Mask Server Key as password field (cannot view or copy)
+                  buildField('Key', keyCtrl, '', obscureText: true),
+                  // [EXABIT-END]
                   if (isInProgress)
                     Padding(
                       padding: EdgeInsets.only(top: 8),
@@ -229,6 +237,9 @@ TextFormField serverSettingsTextFormField({
   bool autofocus = false,
   bool showLabelText = true,
   EdgeInsetsGeometry? contentPadding,
+  // [EXABIT-START] Support masked password-style field for Server Key
+  bool obscureText = false,
+  // [EXABIT-END]
 }) {
   return TextFormField(
     controller: controller,
@@ -239,6 +250,21 @@ TextFormField serverSettingsTextFormField({
     ),
     validator: validator,
     autofocus: autofocus,
+    // [EXABIT-START] Mask text with '*' and allow only Paste in context menu when obscured
+    obscureText: obscureText,
+    obscuringCharacter: '*',
+    contextMenuBuilder: obscureText
+        ? (context, editableTextState) {
+            final pasteItems = editableTextState.contextMenuButtonItems
+                .where((item) => item.type == ContextMenuButtonType.paste)
+                .toList();
+            return AdaptiveTextSelectionToolbar.buttonItems(
+              anchors: editableTextState.contextMenuAnchors,
+              buttonItems: pasteItems,
+            );
+          }
+        : null,
+    // [EXABIT-END]
     keyboardType: TextInputType.visiblePassword,
     textCapitalization: TextCapitalization.none,
     autocorrect: false,

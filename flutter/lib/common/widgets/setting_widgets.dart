@@ -189,12 +189,14 @@ List<Widget> ServerConfigImportExportWidgets(
   }
 
   export() {
+    // [EXABIT-START] Do not export Server Key to clipboard
     final text = ServerConfig(
             idServer: controllers[0].text.trim(),
             relayServer: controllers[1].text.trim(),
             apiServer: controllers[2].text.trim(),
-            key: controllers[3].text.trim())
+            key: '')
         .encode();
+    // [EXABIT-END]
     debugPrint("ServerConfig export: $text");
     Clipboard.setData(ClipboardData(text: text));
     showToast(translate('Export server configuration successfully'));

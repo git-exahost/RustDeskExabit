@@ -25,6 +25,12 @@ Toda alteração listada aqui possui marcadores `[EXABIT-START]` / `[EXABIT-END]
   - `flutter/lib/common/widgets/address_book.dart` (removido bloqueio `!gFFI.userModel.isLogin`)
   - `flutter/lib/models/ab_model.dart` (`loadCache()`, `pullAb()`, `_ensureLocalAb()`, `LegacyAb.pullAbImpl()`, `LegacyAb.pushAb()`)
 
+### `[Security / UI]` Campo `Key` Mascarado como Senha (Servidor ID/Relay)
+- **Objetivo:** Mascarar o campo **Key** na janela **Servidor ID/Relay** com asteriscos (`*`), permitindo digitar ou colar a chave, mas impedindo sua visualização ou cópia (inclusive removendo a chave da exportação de configuração no canto superior direito).
+- **Arquivos:**
+  - `flutter/lib/mobile/widgets/dialog.dart` (`obscureText: true`, `obscuringCharacter: '*'`, menu de contexto restrito a Colar)
+  - `flutter/lib/common/widgets/setting_widgets.dart` (`ServerConfigImportExportWidgets.export()` omite `key`)
+
 ### `[Hide Accessible Devices Tab (Temporário)]` Ocultação da 5ª Aba (Dispositivos Acessíveis)
 - **Objetivo:** Ocultar temporariamente a 5ª aba (**Dispositivos acessíveis** / `MyGroup`) na interface enquanto não há servidor de API implementado, evitando exibir uma aba inativa apenas com o botão de Login. Esta alteração é **temporária** e deverá ser revertida em um futuro próximo quando a API no servidor for implementada.
 - **Arquivos:**
