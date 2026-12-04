@@ -27,7 +27,7 @@ class PeerSortType {
   // [EXABIT-START] Replace Username sort label with Cidade/Estado and add Último acesso
   static const String username = 'Cidade/Estado';
   static const String status = 'Status';
-  static const String lastAccess = 'Último acesso';
+  static const String lastAccess = 'Último registro';
   // [EXABIT-END]
 
   static List<String> values = [
