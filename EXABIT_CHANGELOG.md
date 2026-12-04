@@ -38,7 +38,8 @@ Toda alteração listada aqui possui marcadores `[EXABIT-START]` / `[EXABIT-END]
   - `flutter/lib/models/group_model.dart` (`loginExabitPortal()`, `logoutExabitPortal()`, `_pullExabitPortal()` com `peer.alias` e cache com `_effectiveGroupToken()`)
   - `flutter/lib/common/widgets/my_group.dart` (formulário de senha do Portal Exabit e listagem direta dos peers com botão de logout)
   - `flutter/lib/common/widgets/peers_view.dart` e `peer_tab_page.dart` (`ID Remoto` numérico crescente, `Host Remoto` por IPv4, `Cidade/Estado` crescente, `Status` online+recente primeiro e `Último registro` por `updated_at DESC`)
-  - *(No repositório `rustdesk.exabit.com.br`: adicionado `public_html/peers_api.php` enviando `alias: ''` para formatação padrão do ID, `username` com IP e `device_name` com Cidade/UF)*
+  - `flutter/lib/models/peer_model.dart`, `group_model.dart` e `common/widgets/peer_card.dart` (destaque com cor `#272144` no card quando conectado via Relay `hbbr`)
+  - *(No repositório `rustdesk.exabit.com.br`: adicionado `public_html/peers_api.php` enviando `alias: ''` para formatação padrão do ID, `username` com IP, `device_name` com Cidade/UF e `relay` via `top_ips.has_relay`)*
 
 ### `[Client-Only]` Build Exclusiva para Clientes (`RustDesk-Clientes-Exabit-<versão>-install.exe`)
 - **Objetivo:** Gerar uma variante exclusiva para instalação nos computadores de clientes, apenas para recebimento de suporte (`incoming-only`), ocultando **"Controle um Computador Remoto"**, **"Favoritos"**, **"Descobertos"**, **"Lista de endereços"**, **"Dispositivos acessíveis"**, **busca**, **selecionar**, **alterar visualização** e o botão **Sair** (`Quit`), mantendo habilitada a opção **Trocar de lado** (`Switch Sides` / `is_switch_sides_back`) durante sessões de suporte e bloqueando outras conexões de saída no núcleo Rust.

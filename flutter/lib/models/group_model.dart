@@ -401,11 +401,14 @@ class GroupModel {
             for (final p in data) {
               final peerPayload = PeerPayload.fromJson(p);
               final peer = PeerPayload.toPeer(peerPayload);
-              // [EXABIT-START] Populate peer alias from Exabit Portal response
+              // [EXABIT-START] Populate peer alias and Relay state from Exabit Portal response
               if (p is Map<String, dynamic> &&
                   p['alias'] is String &&
                   (p['alias'] as String).isNotEmpty) {
                 peer.alias = p['alias'] as String;
+              }
+              if (p is Map<String, dynamic> && p['relay'] == true) {
+                peer.isRelay = true;
               }
               // [EXABIT-END]
               if (!tmpPeers.any((e) => e.id == peer.id)) {

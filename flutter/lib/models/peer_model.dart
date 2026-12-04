@@ -18,6 +18,9 @@ class Peer {
   String rdpPort;
   String rdpUsername;
   bool online = false;
+  // [EXABIT-START] Track whether peer is currently connected via Relay (hbbr)
+  bool isRelay = false;
+  // [EXABIT-END]
   String loginName; //login username
   String device_group_name;
   String note;
@@ -45,6 +48,9 @@ class Peer {
         loginName = json['loginName'] ?? '',
         device_group_name = json['device_group_name'] ?? '',
         note = json['note'] is String ? json['note'] : '',
+        // [EXABIT-START]
+        isRelay = json['isRelay'] == true || json['isRelay'] == 'true',
+        // [EXABIT-END]
         sameServer = json['same_server'];
 
   Map<String, dynamic> toJson() {
@@ -58,6 +64,9 @@ class Peer {
       "alias": alias,
       "tags": tags,
       "forceAlwaysRelay": forceAlwaysRelay.toString(),
+      // [EXABIT-START]
+      "isRelay": isRelay,
+      // [EXABIT-END]
       "rdpPort": rdpPort,
       "rdpUsername": rdpUsername,
       'loginName': loginName,

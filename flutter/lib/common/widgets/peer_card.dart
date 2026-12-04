@@ -148,7 +148,11 @@ class _PeerCardState extends State<_PeerCard>
       children: [
         Container(
             decoration: BoxDecoration(
-              color: str2color('${peer.id}${peer.platform}', 0x7f),
+              // [EXABIT-START] Highlight peer card box when connected via Relay
+              color: peer.isRelay
+                  ? const Color(0xFF272144)
+                  : str2color('${peer.id}${peer.platform}', 0x7f),
+              // [EXABIT-END]
               borderRadius: isPortrait
                   ? BorderRadius.circular(_tileRadius)
                   : BorderRadius.only(
@@ -306,7 +310,11 @@ class _PeerCardState extends State<_PeerCard>
               children: [
                 Expanded(
                   child: Container(
-                    color: str2color('${peer.id}${peer.platform}', 0x7f),
+                    // [EXABIT-START] Highlight peer card box when connected via Relay
+                    color: peer.isRelay
+                        ? const Color(0xFF272144)
+                        : str2color('${peer.id}${peer.platform}', 0x7f),
+                    // [EXABIT-END]
                     child: Row(
                       children: [
                         Expanded(
