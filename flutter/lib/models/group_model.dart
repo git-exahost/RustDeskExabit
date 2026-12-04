@@ -23,6 +23,14 @@ class GroupModel {
   var _cacheLoadOnceFlag = false;
   var _statusCode = 200;
 
+  // [EXABIT-START] Exabit Portal API integration for 5th tab without Pro server
+  static const String kExabitPortalApiUrl =
+      'https://rustdesk.exabit.com.br/peers_api.php';
+  static const String kExabitPortalTokenKey = 'exabit_portal_token';
+  final RxBool portalLoggedIn =
+      bind.mainGetLocalOption(key: kExabitPortalTokenKey).isNotEmpty.obs;
+  // [EXABIT-END]
+
   final Map<String, VoidCallback> _peerIdUpdateListeners = {};
 
   bool get emtpy => deviceGroups.isEmpty && users.isEmpty && peers.isEmpty;
@@ -38,6 +46,30 @@ class GroupModel {
 
   Future<void> pull({force = true, quiet = false}) async {
     if (bind.isDisableGroupPanel()) return;
+    // [EXABIT-START] Support Exabit Portal peers API when not logged in to RustDesk Pro
+    if (!gFFI.userModel.isLogin) {
+      if (!portalLoggedIn.value || groupLoading.value) return;
+      if (!force && initialized) return;
+      if (!quiet) {
+        groupLoading.value = true;
+        groupLoadError.value = "";
+      }
+      try {
+        await _pullExabitPortal();
+      } catch (e) {
+        debugPrint("pull exabit portal error: $e");
+      }
+      groupLoading.value = false;
+      initialized = true;
+      platformFFI.tryHandle({'name': LoadEvent.group});
+      if (_statusCode == 401) {
+        await logoutExabitPortal(notifyServer: false);
+      } else {
+        _saveCache();
+      }
+      return;
+    }
+    // [EXABIT-END]
     if (!gFFI.userModel.isLogin || groupLoading.value) return;
     if (gFFI.userModel.networkError.isNotEmpty) return;
     if (!force && initialized) return;
@@ -281,6 +313,112 @@ class GroupModel {
     return false;
   }
 
+  // [EXABIT-START] Exabit Portal login, logout, and peers fetch
+  Future<String?> loginExabitPortal(String password) async {
+    try {
+      final resp = await http.post(
+        Uri.parse(kExabitPortalApiUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'password': password}),
+      );
+      final Map<String, dynamic> json =
+          _jsonDecodeResp(decode_http_response(resp), resp.statusCode);
+      if (resp.statusCode == 200 &&
+          json['access_token'] is String &&
+          (json['access_token'] as String).isNotEmpty) {
+        await bind.mainSetLocalOption(
+            key: kExabitPortalTokenKey, value: json['access_token']);
+        portalLoggedIn.value = true;
+        groupLoadError.value = '';
+        await pull(force: true, quiet: false);
+        return null;
+      }
+      return (json['error'] ?? 'HTTP ${resp.statusCode}').toString();
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  Future<void> logoutExabitPortal({bool notifyServer = true}) async {
+    final token = bind.mainGetLocalOption(key: kExabitPortalTokenKey);
+    if (notifyServer && token.isNotEmpty) {
+      try {
+        await http.post(
+          Uri.parse('$kExabitPortalApiUrl?action=logout'),
+          headers: {'Authorization': 'Bearer $token'},
+        );
+      } catch (_) {}
+    }
+    await bind.mainSetLocalOption(key: kExabitPortalTokenKey, value: '');
+    portalLoggedIn.value = false;
+    await reset();
+  }
+
+  Future<void> _pullExabitPortal() async {
+    final token = bind.mainGetLocalOption(key: kExabitPortalTokenKey);
+    if (token.isEmpty) {
+      _statusCode = 401;
+      return;
+    }
+    List<Peer> tmpPeers = List.empty(growable: true);
+    try {
+      final pageSize = 500;
+      var total = 0;
+      int current = 0;
+      do {
+        current += 1;
+        final uri = Uri.parse(kExabitPortalApiUrl).replace(queryParameters: {
+          'current': current.toString(),
+          'pageSize': pageSize.toString(),
+        });
+        final resp = await http.get(
+          uri,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+          },
+        );
+        _statusCode = resp.statusCode;
+        final Map<String, dynamic> json =
+            _jsonDecodeResp(decode_http_response(resp), resp.statusCode);
+        if (json.containsKey('error')) {
+          throw json['error'];
+        }
+        if (resp.statusCode != 200) {
+          throw 'HTTP ${resp.statusCode}';
+        }
+        if (json.containsKey('total')) {
+          total = (json['total'] as num).toInt();
+          final data = json['data'];
+          if (data is List) {
+            for (final p in data) {
+              final peerPayload = PeerPayload.fromJson(p);
+              final peer = PeerPayload.toPeer(peerPayload);
+              if (!tmpPeers.any((e) => e.id == peer.id)) {
+                tmpPeers.add(peer);
+              }
+            }
+          }
+        }
+      } while (current * pageSize < total);
+
+      deviceGroups.clear();
+      users.clear();
+      final oldOnlineIDs = peers.where((e) => e.online).map((e) => e.id).toList();
+      peers.value = tmpPeers;
+      peers
+          .where((e) => oldOnlineIDs.contains(e.id))
+          .map((e) => e.online = true)
+          .toList();
+      groupLoadError.value = '';
+      _callbackPeerUpdate();
+    } catch (err) {
+      debugPrint('pull exabit portal peers: $err');
+      groupLoadError.value = err.toString();
+    }
+  }
+  // [EXABIT-END]
+
   Map<String, dynamic> _jsonDecodeResp(String body, int statusCode) {
     try {
       Map<String, dynamic> json = jsonDecode(body);
@@ -294,10 +432,17 @@ class GroupModel {
     }
   }
 
+  // [EXABIT-START] Cache group peers using Pro access_token or Exabit Portal token
+  String _effectiveGroupToken() {
+    final token = bind.mainGetLocalOption(key: 'access_token');
+    if (token.isNotEmpty) return token;
+    return bind.mainGetLocalOption(key: kExabitPortalTokenKey);
+  }
+
   void _saveCache() {
     try {
       final map = (<String, dynamic>{
-        "access_token": bind.mainGetLocalOption(key: 'access_token'),
+        "access_token": _effectiveGroupToken(),
         "device_groups": deviceGroups.map((e) => e.toGroupCacheJson()).toList(),
         "users": users.map((e) => e.toGroupCacheJson()).toList(),
         'peers': peers.map((e) => e.toGroupCacheJson()).toList()
@@ -312,8 +457,9 @@ class GroupModel {
     try {
       if (_cacheLoadOnceFlag || groupLoading.value || initialized) return;
       _cacheLoadOnceFlag = true;
-      final access_token = bind.mainGetLocalOption(key: 'access_token');
+      final access_token = _effectiveGroupToken();
       if (access_token.isEmpty) return;
+  // [EXABIT-END]
       final cache = await bind.mainLoadGroup();
       if (groupLoading.value) return;
       final data = jsonDecode(cache);

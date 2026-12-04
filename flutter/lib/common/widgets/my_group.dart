@@ -26,15 +26,126 @@ class _MyGroupState extends State<MyGroup> {
   RxString get searchAccessibleItemNameText =>
       gFFI.groupModel.searchAccessibleItemNameText;
   static TextEditingController searchUserController = TextEditingController();
+  // [EXABIT-START] Exabit Portal password login state
+  final TextEditingController _portalPasswordController =
+      TextEditingController();
+  bool _portalLoginInProgress = false;
+  String? _portalLoginError;
+
+  @override
+  void dispose() {
+    _portalPasswordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitPortalLogin() async {
+    final pwd = _portalPasswordController.text;
+    if (pwd.isEmpty || _portalLoginInProgress) return;
+    setState(() {
+      _portalLoginInProgress = true;
+      _portalLoginError = null;
+    });
+    final err = await gFFI.groupModel.loginExabitPortal(pwd);
+    if (!mounted) return;
+    setState(() {
+      _portalLoginInProgress = false;
+      if (err != null) {
+        _portalLoginError = err;
+      } else {
+        _portalPasswordController.clear();
+      }
+    });
+  }
+
+  Widget _buildExabitPortalLogin(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 340),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Portal Exabit (rustdesk.exabit.com.br)',
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _portalPasswordController,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: translate('Password'),
+                    errorText: _portalLoginError,
+                    border: const OutlineInputBorder(),
+                  ),
+                  onSubmitted: (_) => _submitPortalLogin(),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: _portalLoginInProgress ? null : _submitPortalLogin,
+                  child: _portalLoginInProgress
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(translate('Login')),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+  // [EXABIT-END]
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      // [EXABIT-START] Use Exabit Portal login & peers list when not logged in to RustDesk Pro
       if (!gFFI.userModel.isLogin) {
-        return Center(
-            child: ElevatedButton(
-                onPressed: loginDialog, child: Text(translate("Login"))));
+        if (!gFFI.groupModel.portalLoggedIn.value) {
+          return _buildExabitPortalLogin(context);
+        }
+        if (gFFI.groupModel.groupLoading.value && gFFI.groupModel.emtpy) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+        return Column(
+          children: [
+            buildErrorBanner(context,
+                loading: gFFI.groupModel.groupLoading,
+                err: gFFI.groupModel.groupLoadError,
+                retry: null,
+                close: () => gFFI.groupModel.groupLoadError.value = ''),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  onPressed: () => gFFI.groupModel.logoutExabitPortal(),
+                  icon: const Icon(Icons.logout, size: 16),
+                  label: Text(translate('Logout')),
+                ),
+              ],
+            ),
+            Expanded(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: MyGroupPeerView(
+                  menuPadding: widget.menuPadding,
+                ),
+              ),
+            ),
+          ],
+        );
       } else if (gFFI.userModel.networkError.isNotEmpty) {
+      // [EXABIT-END]
         return netWorkErrorWidget();
       } else if (gFFI.groupModel.groupLoading.value && gFFI.groupModel.emtpy) {
         return const Center(

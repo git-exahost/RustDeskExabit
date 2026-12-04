@@ -42,8 +42,8 @@ class PeerTabModel with ChangeNotifier {
     true,
     !isWeb && bind.mainGetLocalOption(key: "disable-discovery-panel") != "Y",
     !(bind.isDisableAb() || bind.isDisableAccount()),
-    // [EXABIT-START] Temporary: hide 5th tab (Accessible devices) until future server API implementation
-    false,
+    // [EXABIT-START] Enable 5th tab (Accessible devices) for Admin build via Exabit Portal
+    !(bind.isDisableGroupPanel() || bind.isDisableAccount() || bind.isIncomingOnly()),
     // [EXABIT-END]
   ]);
   final List<bool> _isVisible = List.filled(maxTabCount, true, growable: false);
