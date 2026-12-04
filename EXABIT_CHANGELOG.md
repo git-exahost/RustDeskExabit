@@ -31,8 +31,8 @@ Toda alteração listada aqui possui marcadores `[EXABIT-START]` / `[EXABIT-END]
   - `flutter/lib/mobile/widgets/dialog.dart` (`obscureText: true`, `obscuringCharacter: '*'`, menu de contexto restrito a Colar)
   - `flutter/lib/common/widgets/setting_widgets.dart` (removido o botão `Export Server Config` de `ServerConfigImportExportWidgets`)
 
-### `[Accessible Devices / Exabit Portal]` Integração da 5ª Aba com Portal Configurável
-- **Objetivo:** Reativar a 5ª aba (**Dispositivos acessíveis** / `MyGroup`) exclusivamente na versão Admin (`RustDesk-Exabit`), solicitando o **Endereço do Portal** e a **Senha** (sem URL fixa no código) para autenticar via `peers_api.php` (HTTPS porta `443`, sem `rustdesk-api`) e salvando `exabit_portal_url` + `exabit_portal_token` em `LocalConfig`.
+### `[Accessible Devices / Exabit Portal]` Integração da 5ª Aba com o Portal `rustdesk.exabit.com.br`
+- **Objetivo:** Reativar a 5ª aba (**Dispositivos acessíveis** / `MyGroup`) exclusivamente na versão Admin (`RustDesk-Exabit`), autenticando com a mesma senha do portal `https://rustdesk.exabit.com.br/login.php` via `peers_api.php` (HTTPS porta `443`, sem `rustdesk-api`) e salvando apenas o `access_token` (`exabit_portal_token`) em `LocalConfig`.
 - **Arquivos:**
   - `flutter/lib/models/peer_tab_model.dart` (`isEnabled[4]` reativado para build Admin, mantendo oculto em `isIncomingOnly`)
   - `flutter/lib/models/group_model.dart` (`loginExabitPortal()`, `logoutExabitPortal()`, `_pullExabitPortal()` e cache com `_effectiveGroupToken()`)
