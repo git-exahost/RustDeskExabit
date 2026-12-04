@@ -26,12 +26,18 @@ class PeerSortType {
   static const String remoteHost = 'Remote Host';
   static const String username = 'Username';
   static const String status = 'Status';
+  // [EXABIT-START] Sort by last server registration/access
+  static const String lastAccess = 'Último acesso';
+  // [EXABIT-END]
 
   static List<String> values = [
     PeerSortType.remoteId,
     PeerSortType.remoteHost,
     PeerSortType.username,
-    PeerSortType.status
+    PeerSortType.status,
+    // [EXABIT-START]
+    PeerSortType.lastAccess,
+    // [EXABIT-END]
   ];
 }
 
@@ -362,6 +368,10 @@ class _PeersViewState extends State<_PeersView>
       String searchText, String sortedBy, List<Peer> peers) async {
     if (widget.peerFilter != null) {
       peers = peers.where((peer) => widget.peerFilter!(peer)).toList();
+    } else {
+      // [EXABIT-START] Copy list so sorting does not mutate server order
+      peers = peers.toList();
+      // [EXABIT-END]
     }
 
     // fallback to id sorting
@@ -387,8 +397,15 @@ class _PeersViewState extends State<_PeersView>
               p1.username.toLowerCase().compareTo(p2.username.toLowerCase()));
           break;
         case PeerSortType.status:
-          peers.sort((p1, p2) => p1.online ? -1 : 1);
+          // [EXABIT-START] Stable online-first sort preserving server updated_at DESC order
+          peers.sort(
+              (p1, p2) => (p2.online ? 1 : 0).compareTo(p1.online ? 1 : 0));
+          // [EXABIT-END]
           break;
+        // [EXABIT-START] Preserve server updated_at DESC order
+        case PeerSortType.lastAccess:
+          break;
+        // [EXABIT-END]
       }
     }
 
