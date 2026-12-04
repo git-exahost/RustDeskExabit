@@ -24,9 +24,9 @@ typedef PeerCardBuilder = Widget Function(Peer peer);
 class PeerSortType {
   static const String remoteId = 'Remote ID';
   static const String remoteHost = 'Remote Host';
-  static const String username = 'Username';
+  // [EXABIT-START] Replace Username sort label with Cidade/Estado and add Último acesso
+  static const String username = 'Cidade/Estado';
   static const String status = 'Status';
-  // [EXABIT-START] Sort by last server registration/access
   static const String lastAccess = 'Último acesso';
   // [EXABIT-END]
 
@@ -384,26 +384,31 @@ class _PeersViewState extends State<_PeersView>
     }
 
     if (widget.peers.loadEvent != LoadEvent.recent) {
+      // [EXABIT-START] Custom Exabit sort rules for all 5 options
+      final isExabitPortalGroup =
+          widget.peerTabIndex == PeerTabIndex.group && !gFFI.userModel.isLogin;
       switch (sortedBy) {
         case PeerSortType.remoteId:
-          peers.sort((p1, p2) => p1.getId().compareTo(p2.getId()));
+          peers.sort(_compareRemoteId);
           break;
         case PeerSortType.remoteHost:
-          peers.sort((p1, p2) =>
-              p1.hostname.toLowerCase().compareTo(p2.hostname.toLowerCase()));
+          peers.sort((p1, p2) => isExabitPortalGroup
+              ? _compareIpOrHost(p1.username, p2.username)
+              : _compareIpOrHost(p1.hostname, p2.hostname));
           break;
         case PeerSortType.username:
-          peers.sort((p1, p2) =>
-              p1.username.toLowerCase().compareTo(p2.username.toLowerCase()));
+          peers.sort((p1, p2) => isExabitPortalGroup
+              ? p1.hostname.toLowerCase().compareTo(p2.hostname.toLowerCase())
+              : p1.username.toLowerCase().compareTo(p2.username.toLowerCase()));
           break;
         case PeerSortType.status:
-        // [EXABIT-START] Online at top, preserving server updated_at DESC order
-        case PeerSortType.lastAccess:
           peers.sort(
               (p1, p2) => (p2.online ? 1 : 0).compareTo(p1.online ? 1 : 0));
           break;
-        // [EXABIT-END]
+        case PeerSortType.lastAccess:
+          break;
       }
+      // [EXABIT-END]
     }
 
     searchText = searchText.trim();
@@ -422,6 +427,44 @@ class _PeersViewState extends State<_PeersView>
 
     return filteredList;
   }
+
+  // [EXABIT-START] Numeric ID and IPv4 comparison helpers for PeerSortType
+  int _compareRemoteId(Peer p1, Peer p2) {
+    final n1 = int.tryParse(p1.id.trim());
+    final n2 = int.tryParse(p2.id.trim());
+    if (n1 != null && n2 != null) {
+      return n1.compareTo(n2);
+    }
+    return p1.getId().compareTo(p2.getId());
+  }
+
+  List<int>? _parseIpv4Octets(String value) {
+    final parts = value.trim().split('.');
+    if (parts.length != 4) return null;
+    final octets = <int>[];
+    for (final part in parts) {
+      final n = int.tryParse(part);
+      if (n == null || n < 0 || n > 255) return null;
+      octets.add(n);
+    }
+    return octets;
+  }
+
+  int _compareIpOrHost(String a, String b) {
+    final ipA = _parseIpv4Octets(a);
+    final ipB = _parseIpv4Octets(b);
+    if (ipA != null && ipB != null) {
+      for (var i = 0; i < 4; i++) {
+        final cmp = ipA[i].compareTo(ipB[i]);
+        if (cmp != 0) return cmp;
+      }
+      return 0;
+    }
+    if (ipA != null) return -1;
+    if (ipB != null) return 1;
+    return a.toLowerCase().compareTo(b.toLowerCase());
+  }
+  // [EXABIT-END]
 }
 
 abstract class BasePeersView extends StatelessWidget {
