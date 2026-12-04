@@ -138,35 +138,36 @@ class _PeerCardState extends State<_PeerCard>
     final name = hideUsernameOnCard == true
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
-    // [EXABIT-START] Highlight entire peer box in green when online and connected via Relay
-    final isRelayHighlight = peer.isRelay && peer.online;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final relayIconBg =
-        isDark ? const Color(0xFF143D29) : const Color(0xFF1F7A4C);
-    final relayBodyBg =
-        isDark ? const Color(0xFF143D29) : const Color(0xFFD4F4E2);
-    // [EXABIT-END]
-    final greyStyle = TextStyle(
-        fontSize: 11,
-        color: isRelayHighlight && isDark
-            ? Colors.white70
-            : Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.color
-                ?.withOpacity(isRelayHighlight ? 0.78 : 0.6));
     final showNote = _showNote(peer);
 
-    return Row(
-      mainAxisSize: MainAxisSize.max,
-      children: [
-        Container(
-            decoration: BoxDecoration(
-              // [EXABIT-START] Highlight peer card box when online and connected via Relay
-              color: isRelayHighlight
-                  ? relayIconBg
-                  : str2color('${peer.id}${peer.platform}', 0x7f),
-              // [EXABIT-END]
+    // [EXABIT-START] Highlight peer row in green only when this client has an active Relay session to peer
+    return Obx(() {
+      final isRelayHighlight =
+          gFFI.groupModel.activeRelayPeerIds.contains(peer.id);
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      final relayIconBg =
+          isDark ? const Color(0xFF143D29) : const Color(0xFF1F7A4C);
+      final relayBodyBg =
+          isDark ? const Color(0xFF143D29) : const Color(0xFFD4F4E2);
+      final greyStyle = TextStyle(
+          fontSize: 11,
+          color: isRelayHighlight && isDark
+              ? Colors.white70
+              : Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.color
+                  ?.withOpacity(isRelayHighlight ? 0.78 : 0.6));
+
+      return Row(
+        mainAxisSize: MainAxisSize.max,
+        children: [
+          Container(
+              decoration: BoxDecoration(
+                color: isRelayHighlight
+                    ? relayIconBg
+                    : str2color('${peer.id}${peer.platform}', 0x7f),
+                // [EXABIT-END]
               borderRadius: isPortrait
                   ? BorderRadius.circular(_tileRadius)
                   : BorderRadius.only(
@@ -267,6 +268,7 @@ class _PeerCardState extends State<_PeerCard>
         )
       ],
     );
+    });
   }
 
   Widget _buildPeerTile(
@@ -310,14 +312,6 @@ class _PeerCardState extends State<_PeerCard>
     final name = hideUsernameOnCard == true
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
-    // [EXABIT-START] Highlight entire peer card in green when online and connected via Relay
-    final isRelayHighlight = peer.isRelay && peer.online;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final relayIconBg =
-        isDark ? const Color(0xFF143D29) : const Color(0xFF1F7A4C);
-    final relayBodyBg =
-        isDark ? const Color(0xFF143D29) : const Color(0xFFD4F4E2);
-    // [EXABIT-END]
     final child = Card(
       color: Colors.transparent,
       elevation: 0,
@@ -325,8 +319,17 @@ class _PeerCardState extends State<_PeerCard>
       // to-do: memory leak here, more investigation needed.
       // Continious rebuilds of `Obx()` will cause memory leak here.
       // The simple demo does not have this issue.
-      child: Obx(
-        () => Container(
+      child: Obx(() {
+        // [EXABIT-START] Highlight peer card in green only when this client has an active Relay session
+        final isRelayHighlight =
+            gFFI.groupModel.activeRelayPeerIds.contains(peer.id);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final relayIconBg =
+            isDark ? const Color(0xFF143D29) : const Color(0xFF1F7A4C);
+        final relayBodyBg =
+            isDark ? const Color(0xFF143D29) : const Color(0xFFD4F4E2);
+        // [EXABIT-END]
+        return Container(
           foregroundDecoration: deco.value,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(_cardRadius - _borderWidth),
@@ -421,8 +424,8 @@ class _PeerCardState extends State<_PeerCard>
               ],
             ),
           ),
-        ),
-      ),
+        );
+      }),
     );
 
     final colors = _frontN(peer.tags, 25)

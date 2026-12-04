@@ -271,6 +271,11 @@ class FfiModel with ChangeNotifier {
     cachedPeerData.streamType = streamType;
     _secure = secure;
     _direct = direct;
+    // [EXABIT-START] Notify Main window when session uses Relay (direct == false)
+    if (direct != null) {
+      _notifyMainRelayState(peerId, direct == false);
+    }
+    // [EXABIT-END]
     try {
       var connectionType = ConnectionTypeState.find(peerId);
       connectionType.setSecure(secure);
@@ -4417,6 +4422,9 @@ class FFI {
     if (closeSession) {
       await bind.sessionClose(sessionId: sessionId);
     }
+    // [EXABIT-START] Clear active Relay state when session closes
+    _notifyMainRelayState(id, false);
+    // [EXABIT-END]
     debugPrint('model $id closed');
     id = '';
   }
@@ -4672,3 +4680,16 @@ Future<void> initializeCursorAndCanvas(FFI ffi) async {
 clearWaitingForImage(OverlayDialogManager? dialogManager, SessionID sessionId) {
   dialogManager?.dismissByTag('$sessionId-waiting-for-image');
 }
+
+// [EXABIT-START] Forward active Relay state to Main window
+void _notifyMainRelayState(String peerId, bool isRelay) {
+  if (peerId.isEmpty) return;
+  gFFI.groupModel.setActiveRelayPeer(peerId, isRelay);
+  if (isDesktop) {
+    rustDeskWinManager.call(WindowType.Main, kWindowEventRelayState, {
+      'id': peerId,
+      'relay': isRelay,
+    });
+  }
+}
+// [EXABIT-END]

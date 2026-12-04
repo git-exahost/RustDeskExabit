@@ -38,7 +38,7 @@ Toda alteração listada aqui possui marcadores `[EXABIT-START]` / `[EXABIT-END]
   - `flutter/lib/models/group_model.dart` (`loginExabitPortal()`, `logoutExabitPortal()`, `_pullExabitPortal()` com `peer.alias` e cache com `_effectiveGroupToken()`)
   - `flutter/lib/common/widgets/my_group.dart` (formulário de senha do Portal Exabit e listagem direta dos peers com botão de logout)
   - `flutter/lib/common/widgets/peers_view.dart` e `peer_tab_page.dart` (`ID Remoto` numérico crescente, `Host Remoto` por IPv4, `Cidade/Estado` crescente, `Status` online+recente primeiro e `Último registro` por `updated_at DESC`)
-  - `flutter/lib/models/peer_model.dart`, `group_model.dart` e `common/widgets/peer_card.dart` (destaque em verde adaptável ao tema claro/escuro no card quando online via Relay `hbbr`)
+  - `flutter/lib/consts.dart`, `models/model.dart`, `models/group_model.dart`, `desktop/pages/desktop_home_page.dart` e `common/widgets/peer_card.dart` (destaque em verde adaptável ao tema claro/escuro apenas quando este cliente possui sessão ativa via Relay para o ID)
   - *(No repositório `rustdesk.exabit.com.br`: adicionado `public_html/peers_api.php` enviando `alias: ''` para formatação padrão do ID, `username` com IP, `device_name` com Cidade/UF e `relay` via `top_ips.has_relay`)*
 
 ### `[Client-Only]` Build Exclusiva para Clientes (`RustDesk-Clientes-Exabit-<versão>-install.exe`)

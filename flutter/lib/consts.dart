@@ -81,6 +81,9 @@ const String kWindowEventSetFullscreen = "set_fullscreen";
 const String kWindowEventMoveTabToNewWindow = "move_tab_to_new_window";
 const String kWindowEventGetCachedSessionData = "get_cached_session_data";
 const String kWindowEventOpenMonitorSession = "open_monitor_session";
+// [EXABIT-START] Notify Main window of active Relay session state per peer
+const String kWindowEventRelayState = "relay_state";
+// [EXABIT-END]
 
 const String kOptionViewStyle = "view_style";
 const String kOptionKeyboardMode = "keyboard_mode";

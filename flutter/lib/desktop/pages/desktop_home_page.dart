@@ -768,6 +768,16 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         await rustDeskWinManager.registerActiveWindow(call.arguments["id"]);
       } else if (call.method == kWindowEventHide) {
         await rustDeskWinManager.unregisterActiveWindow(call.arguments['id']);
+      // [EXABIT-START] Receive active Relay state from remote session windows
+      } else if (call.method == kWindowEventRelayState) {
+        final args = call.arguments;
+        if (args is Map) {
+          gFFI.groupModel.setActiveRelayPeer(
+            (args['id'] ?? '').toString(),
+            args['relay'] == true,
+          );
+        }
+      // [EXABIT-END]
       } else if (call.method == kWindowConnect) {
         await connectMainDesktop(
           call.arguments['id'],
