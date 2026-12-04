@@ -24,11 +24,27 @@ class GroupModel {
   var _statusCode = 200;
 
   // [EXABIT-START] Exabit Portal API integration for 5th tab without Pro server
-  static const String kExabitPortalApiUrl =
-      'https://rustdesk.exabit.com.br/peers_api.php';
+  static const String kExabitPortalUrlKey = 'exabit_portal_url';
   static const String kExabitPortalTokenKey = 'exabit_portal_token';
   final RxBool portalLoggedIn =
-      bind.mainGetLocalOption(key: kExabitPortalTokenKey).isNotEmpty.obs;
+      (bind.mainGetLocalOption(key: kExabitPortalTokenKey).isNotEmpty &&
+              bind.mainGetLocalOption(key: kExabitPortalUrlKey).isNotEmpty)
+          .obs;
+
+  static String normalizePortalApiUrl(String rawUrl) {
+    var trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return '';
+    if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
+      trimmed = 'https://$trimmed';
+    }
+    while (trimmed.endsWith('/')) {
+      trimmed = trimmed.substring(0, trimmed.length - 1);
+    }
+    if (!trimmed.endsWith('/peers_api.php')) {
+      trimmed = '$trimmed/peers_api.php';
+    }
+    return trimmed;
+  }
   // [EXABIT-END]
 
   final Map<String, VoidCallback> _peerIdUpdateListeners = {};
@@ -314,10 +330,14 @@ class GroupModel {
   }
 
   // [EXABIT-START] Exabit Portal login, logout, and peers fetch
-  Future<String?> loginExabitPortal(String password) async {
+  Future<String?> loginExabitPortal(String rawUrl, String password) async {
+    final apiUrl = normalizePortalApiUrl(rawUrl);
+    if (apiUrl.isEmpty) {
+      return 'Informe o endereço do portal.';
+    }
     try {
       final resp = await http.post(
-        Uri.parse(kExabitPortalApiUrl),
+        Uri.parse(apiUrl),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'password': password}),
       );
@@ -326,6 +346,8 @@ class GroupModel {
       if (resp.statusCode == 200 &&
           json['access_token'] is String &&
           (json['access_token'] as String).isNotEmpty) {
+        await bind.mainSetLocalOption(
+            key: kExabitPortalUrlKey, value: apiUrl);
         await bind.mainSetLocalOption(
             key: kExabitPortalTokenKey, value: json['access_token']);
         portalLoggedIn.value = true;
@@ -340,11 +362,12 @@ class GroupModel {
   }
 
   Future<void> logoutExabitPortal({bool notifyServer = true}) async {
+    final apiUrl = bind.mainGetLocalOption(key: kExabitPortalUrlKey);
     final token = bind.mainGetLocalOption(key: kExabitPortalTokenKey);
-    if (notifyServer && token.isNotEmpty) {
+    if (notifyServer && token.isNotEmpty && apiUrl.isNotEmpty) {
       try {
         await http.post(
-          Uri.parse('$kExabitPortalApiUrl?action=logout'),
+          Uri.parse('$apiUrl?action=logout'),
           headers: {'Authorization': 'Bearer $token'},
         );
       } catch (_) {}
@@ -355,8 +378,9 @@ class GroupModel {
   }
 
   Future<void> _pullExabitPortal() async {
+    final apiUrl = bind.mainGetLocalOption(key: kExabitPortalUrlKey);
     final token = bind.mainGetLocalOption(key: kExabitPortalTokenKey);
-    if (token.isEmpty) {
+    if (apiUrl.isEmpty || token.isEmpty) {
       _statusCode = 401;
       return;
     }
@@ -367,7 +391,7 @@ class GroupModel {
       int current = 0;
       do {
         current += 1;
-        final uri = Uri.parse(kExabitPortalApiUrl).replace(queryParameters: {
+        final uri = Uri.parse(apiUrl).replace(queryParameters: {
           'current': current.toString(),
           'pageSize': pageSize.toString(),
         });

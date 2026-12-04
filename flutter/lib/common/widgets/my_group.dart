@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/hbbs/hbbs.dart';
 import 'package:flutter_hbb/common/widgets/login.dart';
 import 'package:flutter_hbb/common/widgets/peers_view.dart';
+import 'package:flutter_hbb/models/group_model.dart';
+import 'package:flutter_hbb/models/model.dart';
+import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
 
@@ -26,7 +29,12 @@ class _MyGroupState extends State<MyGroup> {
   RxString get searchAccessibleItemNameText =>
       gFFI.groupModel.searchAccessibleItemNameText;
   static TextEditingController searchUserController = TextEditingController();
-  // [EXABIT-START] Exabit Portal password login state
+  // [EXABIT-START] Exabit Portal URL & password login state
+  final TextEditingController _portalUrlController = TextEditingController(
+    text: bind
+        .mainGetLocalOption(key: GroupModel.kExabitPortalUrlKey)
+        .replaceFirst(RegExp(r'/peers_api\.php$'), ''),
+  );
   final TextEditingController _portalPasswordController =
       TextEditingController();
   bool _portalLoginInProgress = false;
@@ -34,18 +42,26 @@ class _MyGroupState extends State<MyGroup> {
 
   @override
   void dispose() {
+    _portalUrlController.dispose();
     _portalPasswordController.dispose();
     super.dispose();
   }
 
   Future<void> _submitPortalLogin() async {
+    final portalUrl = _portalUrlController.text.trim();
     final pwd = _portalPasswordController.text;
+    if (portalUrl.isEmpty) {
+      setState(() {
+        _portalLoginError = 'Informe o endereço do portal.';
+      });
+      return;
+    }
     if (pwd.isEmpty || _portalLoginInProgress) return;
     setState(() {
       _portalLoginInProgress = true;
       _portalLoginError = null;
     });
-    final err = await gFFI.groupModel.loginExabitPortal(pwd);
+    final err = await gFFI.groupModel.loginExabitPortal(portalUrl, pwd);
     if (!mounted) return;
     setState(() {
       _portalLoginInProgress = false;
@@ -60,7 +76,7 @@ class _MyGroupState extends State<MyGroup> {
   Widget _buildExabitPortalLogin(BuildContext context) {
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 340),
+        constraints: const BoxConstraints(maxWidth: 360),
         child: Card(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -69,9 +85,19 @@ class _MyGroupState extends State<MyGroup> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Portal Exabit (rustdesk.exabit.com.br)',
+                  'Portal Exabit',
                   style: Theme.of(context).textTheme.titleMedium,
                   textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _portalUrlController,
+                  keyboardType: TextInputType.url,
+                  decoration: const InputDecoration(
+                    labelText: 'Endereço do Portal',
+                    hintText: 'https://...',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
