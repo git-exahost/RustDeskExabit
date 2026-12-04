@@ -138,14 +138,23 @@ class _PeerCardState extends State<_PeerCard>
     final name = hideUsernameOnCard == true
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
-    // [EXABIT-START] Highlight entire peer box when online and connected via Relay
+    // [EXABIT-START] Highlight entire peer box in green when online and connected via Relay
     final isRelayHighlight = peer.isRelay && peer.online;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final relayIconBg =
+        isDark ? const Color(0xFF143D29) : const Color(0xFF1F7A4C);
+    final relayBodyBg =
+        isDark ? const Color(0xFF143D29) : const Color(0xFFD4F4E2);
     // [EXABIT-END]
     final greyStyle = TextStyle(
         fontSize: 11,
-        color: isRelayHighlight
+        color: isRelayHighlight && isDark
             ? Colors.white70
-            : Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.6));
+            : Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.color
+                ?.withOpacity(isRelayHighlight ? 0.78 : 0.6));
     final showNote = _showNote(peer);
 
     return Row(
@@ -155,7 +164,7 @@ class _PeerCardState extends State<_PeerCard>
             decoration: BoxDecoration(
               // [EXABIT-START] Highlight peer card box when online and connected via Relay
               color: isRelayHighlight
-                  ? const Color(0xFF272144)
+                  ? relayIconBg
                   : str2color('${peer.id}${peer.platform}', 0x7f),
               // [EXABIT-END]
               borderRadius: isPortrait
@@ -185,7 +194,7 @@ class _PeerCardState extends State<_PeerCard>
             decoration: BoxDecoration(
               // [EXABIT-START] Highlight entire peer row when online and connected via Relay
               color: isRelayHighlight
-                  ? const Color(0xFF272144)
+                  ? relayBodyBg
                   : Theme.of(context).colorScheme.background,
               // [EXABIT-END]
               borderRadius: BorderRadius.only(
@@ -301,8 +310,13 @@ class _PeerCardState extends State<_PeerCard>
     final name = hideUsernameOnCard == true
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
-    // [EXABIT-START] Highlight entire peer card when online and connected via Relay
+    // [EXABIT-START] Highlight entire peer card in green when online and connected via Relay
     final isRelayHighlight = peer.isRelay && peer.online;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final relayIconBg =
+        isDark ? const Color(0xFF143D29) : const Color(0xFF1F7A4C);
+    final relayBodyBg =
+        isDark ? const Color(0xFF143D29) : const Color(0xFFD4F4E2);
     // [EXABIT-END]
     final child = Card(
       color: Colors.transparent,
@@ -324,7 +338,7 @@ class _PeerCardState extends State<_PeerCard>
                   child: Container(
                     // [EXABIT-START] Highlight peer card box when online and connected via Relay
                     color: isRelayHighlight
-                        ? const Color(0xFF272144)
+                        ? relayIconBg
                         : str2color('${peer.id}${peer.platform}', 0x7f),
                     // [EXABIT-END]
                     child: Row(
@@ -384,7 +398,7 @@ class _PeerCardState extends State<_PeerCard>
                 Container(
                   // [EXABIT-START] Highlight card footer when online and connected via Relay
                   color: isRelayHighlight
-                      ? const Color(0xFF272144)
+                      ? relayBodyBg
                       : Theme.of(context).colorScheme.background,
                   // [EXABIT-END]
                   child: Row(
