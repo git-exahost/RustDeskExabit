@@ -926,9 +926,19 @@ class _PeerSortDropdownState extends State<PeerSortDropdown> {
           child: Obx(() => Center(
                 child: SizedBox(
                   height: 36,
+                  // [EXABIT-START] Prevent line wrapping on long sort option labels
                   child: getRadio(
-                      Text(translate(e), style: style), e, peerSort.value,
+                      Text(
+                        translate(e),
+                        style: style,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      e,
+                      peerSort.value,
                       dense: true, (String? v) async {
+                  // [EXABIT-END]
                     if (v != null) {
                       peerSort.value = v;
                       await bind.setLocalFlutterOption(
@@ -958,6 +968,9 @@ class _PeerSortDropdownState extends State<PeerSortDropdown> {
         context: context,
         position: menuPos,
         items: items,
+        // [EXABIT-START] Ensure enough width for single-line sort labels
+        constraints: const BoxConstraints(minWidth: 210, maxWidth: 320),
+        // [EXABIT-END]
         elevation: 8,
       ),
     );
