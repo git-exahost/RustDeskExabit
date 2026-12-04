@@ -902,7 +902,7 @@ class _PeerSortDropdownState extends State<PeerSortDropdown> {
   }
 
   void _loadLocalOptions() {
-    peerSort.value = PeerSortType.remoteId;
+    peerSort.value = PeerSortType.lastAccess;
     bind.setLocalFlutterOption(
       k: kOptionPeerSorting,
       v: peerSort.value,

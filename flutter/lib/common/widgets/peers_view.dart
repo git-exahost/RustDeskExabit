@@ -374,9 +374,9 @@ class _PeersViewState extends State<_PeersView>
       // [EXABIT-END]
     }
 
-    // fallback to id sorting
+    // fallback to lastAccess sorting
     if (!PeerSortType.values.contains(sortedBy)) {
-      sortedBy = PeerSortType.remoteId;
+      sortedBy = PeerSortType.lastAccess;
       bind.setLocalFlutterOption(
         k: kOptionPeerSorting,
         v: sortedBy,
@@ -397,13 +397,10 @@ class _PeersViewState extends State<_PeersView>
               p1.username.toLowerCase().compareTo(p2.username.toLowerCase()));
           break;
         case PeerSortType.status:
-          // [EXABIT-START] Stable online-first sort preserving server updated_at DESC order
+        // [EXABIT-START] Online at top, preserving server updated_at DESC order
+        case PeerSortType.lastAccess:
           peers.sort(
               (p1, p2) => (p2.online ? 1 : 0).compareTo(p1.online ? 1 : 0));
-          // [EXABIT-END]
-          break;
-        // [EXABIT-START] Preserve server updated_at DESC order
-        case PeerSortType.lastAccess:
           break;
         // [EXABIT-END]
       }
