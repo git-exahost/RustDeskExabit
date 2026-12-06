@@ -1011,11 +1011,40 @@ pub fn main_get_http_status(url: String) -> Option<String> {
     get_async_http_status(url)
 }
 
+// [EXABIT-START] Prevent reading/writing protected server/key options in client-only build
+fn is_protected_server_option(key: &str) -> bool {
+    crate::is_incoming_only()
+        && matches!(key, "key" | "custom-rendezvous-server" | "relay-server")
+}
+
+fn sanitized_options_json() -> String {
+    let raw = get_options();
+    if !crate::is_incoming_only() {
+        return raw;
+    }
+    if let Ok(mut map) = serde_json::from_str::<HashMap<String, String>>(&raw) {
+        map.remove("key");
+        map.remove("custom-rendezvous-server");
+        map.remove("relay-server");
+        if let Ok(filtered) = serde_json::to_string(&map) {
+            return filtered;
+        }
+    }
+    raw
+}
+// [EXABIT-END]
+
 pub fn main_get_option(key: String) -> String {
+    if is_protected_server_option(&key) {
+        return String::new();
+    }
     get_option(key)
 }
 
 pub fn main_get_option_sync(key: String) -> SyncReturn<String> {
+    if is_protected_server_option(&key) {
+        return SyncReturn(String::new());
+    }
     SyncReturn(get_option(key))
 }
 
@@ -1024,6 +1053,9 @@ pub fn main_get_error() -> String {
 }
 
 pub fn main_set_option(key: String, value: String) -> hbb_common::anyhow::Result<()> {
+    if is_protected_server_option(&key) {
+        return Ok(());
+    }
     if key == "2fa"
         || key == keys::OPTION_ENABLE_TRUSTED_DEVICES
         || key == keys::OPTION_TRUSTED_DEVICE_EXPIRATION
@@ -1091,15 +1123,22 @@ pub fn main_set_option(key: String, value: String) -> hbb_common::anyhow::Result
 }
 
 pub fn main_get_options() -> String {
-    get_options()
+    sanitized_options_json()
 }
 
 pub fn main_get_options_sync() -> SyncReturn<String> {
-    SyncReturn(get_options())
+    SyncReturn(sanitized_options_json())
 }
 
 pub fn main_set_options(json: String) -> hbb_common::anyhow::Result<()> {
     let mut map: HashMap<String, String> = serde_json::from_str(&json).unwrap_or(HashMap::new());
+    // [EXABIT-START] Strip protected server/key options in client-only build
+    if crate::is_incoming_only() {
+        map.remove("key");
+        map.remove("custom-rendezvous-server");
+        map.remove("relay-server");
+    }
+    // [EXABIT-END]
     #[cfg(target_os = "android")]
     {
         let allow_perm_change_in_accept_window = config::option2bool(

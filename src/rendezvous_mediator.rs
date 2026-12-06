@@ -1372,6 +1372,12 @@ impl RendezvousMediator {
     }
 
     fn get_relay_server(&self, provided_by_rendezvous_server: String) -> String {
+        // [EXABIT-START] Force embedded Exabit Relay server in memory for client-only build
+        #[cfg(feature = "exabit-client-only")]
+        if let Some(relay) = crate::exabit_relay_server() {
+            return relay;
+        }
+        // [EXABIT-END]
         let mut relay_server = Config::get_option("relay-server");
         if relay_server.is_empty() {
             relay_server = provided_by_rendezvous_server;

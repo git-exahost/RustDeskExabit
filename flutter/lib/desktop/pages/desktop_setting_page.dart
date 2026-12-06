@@ -1830,8 +1830,10 @@ class _NetworkState extends State<_Network> with AutomaticKeepAliveClientMixin {
   }
 
   Widget network(BuildContext context) {
-    final hideServer =
+    // [EXABIT-START] Hide ID/Relay Server option in client-only build
+    final hideServer = bind.isIncomingOnly() ||
         bind.mainGetBuildinOption(key: kOptionHideServerSetting) == 'Y';
+    // [EXABIT-END]
     final hideProxy =
         isWeb || bind.mainGetBuildinOption(key: kOptionHideProxySetting) == 'Y';
     final hideWebSocket = isWeb ||

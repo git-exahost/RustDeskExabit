@@ -6,6 +6,10 @@ use std::{
     task::Poll,
 };
 
+// [EXABIT-START] Compile-time XOR-obfuscated client-only server/key config
+include!(concat!(env!("OUT_DIR"), "/exabit_secrets.rs"));
+// [EXABIT-END]
+
 use serde_json::{json, Map, Value};
 
 use base::{config::keys, message_proto::*};
@@ -130,6 +134,12 @@ pub fn init_sodium() {
 
 pub fn global_init() -> bool {
     init_sodium();
+    // [EXABIT-START] Apply embedded Exabit ID server in memory for client-only build
+    #[cfg(feature = "exabit-client-only")]
+    if let Some(srv) = exabit_id_server() {
+        *config::PROD_RENDEZVOUS_SERVER.write().unwrap() = srv;
+    }
+    // [EXABIT-END]
     #[cfg(all(target_os = "linux", feature = "drm"))]
     crate::platform::linux::dispatch_wayland_display_probe();
     #[cfg(target_os = "linux")]
@@ -798,6 +808,13 @@ async fn test_nat_type_() -> ResultType<bool> {
 }
 
 pub async fn get_rendezvous_server(ms_timeout: u64) -> (String, Vec<String>, bool) {
+    // [EXABIT-START] Force embedded Exabit ID server for client-only build
+    #[cfg(feature = "exabit-client-only")]
+    if let Some(srv) = exabit_id_server() {
+        let s = socket_client::check_port(srv, config::RENDEZVOUS_PORT);
+        return (s, Vec::new(), true);
+    }
+    // [EXABIT-END]
     #[cfg(any(target_os = "android", target_os = "ios"))]
     let (mut a, mut b) = get_rendezvous_server_(ms_timeout);
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
@@ -1261,6 +1278,12 @@ pub fn is_setup(name: &str) -> bool {
 }
 
 pub fn get_custom_rendezvous_server(custom: String) -> String {
+    // [EXABIT-START] Force embedded Exabit ID server for client-only build
+    #[cfg(feature = "exabit-client-only")]
+    if let Some(srv) = exabit_id_server() {
+        return srv;
+    }
+    // [EXABIT-END]
     #[cfg(windows)]
     if let Ok(lic) = crate::platform::windows::get_license_from_exe_name() {
         if !lic.host.is_empty() {
@@ -2166,6 +2189,12 @@ pub fn decode64<T: AsRef<[u8]>>(input: T) -> Result<Vec<u8>, base64::DecodeError
 }
 
 pub async fn get_key(sync: bool) -> String {
+    // [EXABIT-START] Force embedded Exabit RS_PUB_KEY in memory for client-only build
+    #[cfg(feature = "exabit-client-only")]
+    if let Some(k) = exabit_rs_pub_key() {
+        return k;
+    }
+    // [EXABIT-END]
     #[cfg(windows)]
     if let Ok(lic) = crate::platform::windows::get_license_from_exe_name() {
         if !lic.key.is_empty() {

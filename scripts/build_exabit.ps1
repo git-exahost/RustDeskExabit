@@ -83,10 +83,26 @@ function Invoke-ExabitBuild {
 }
 
 if ($Variant -eq "full" -or $Variant -eq "all") {
+    Remove-Item Env:EXABIT_ID_SERVER -ErrorAction SilentlyContinue
+    Remove-Item Env:EXABIT_RELAY_SERVER -ErrorAction SilentlyContinue
+    Remove-Item Env:EXABIT_RS_PUB_KEY -ErrorAction SilentlyContinue
     Invoke-ExabitBuild -ExtraFeatures "" -OutputExeName "RustDesk-Exabit-$Version-install.exe"
 }
 
 if ($Variant -eq "client" -or $Variant -eq "all") {
-    Invoke-ExabitBuild -ExtraFeatures "exabit-client-only" -OutputExeName "RustDesk-Clientes-Exabit-$Version-install.exe"
+    $SecretsFile = Join-Path $PSScriptRoot "exabit_client_secrets.ps1"
+    if (Test-Path $SecretsFile) {
+        . $SecretsFile
+    }
+    if (-not $env:EXABIT_ID_SERVER -or -not $env:EXABIT_RELAY_SERVER -or -not $env:EXABIT_RS_PUB_KEY) {
+        throw "Missing EXABIT_ID_SERVER, EXABIT_RELAY_SERVER, or EXABIT_RS_PUB_KEY for client build. Create scripts/exabit_client_secrets.ps1 or set them in the environment."
+    }
+    try {
+        Invoke-ExabitBuild -ExtraFeatures "exabit-client-only" -OutputExeName "RustDesk-Clientes-Exabit-$Version-install.exe"
+    } finally {
+        Remove-Item Env:EXABIT_ID_SERVER -ErrorAction SilentlyContinue
+        Remove-Item Env:EXABIT_RELAY_SERVER -ErrorAction SilentlyContinue
+        Remove-Item Env:EXABIT_RS_PUB_KEY -ErrorAction SilentlyContinue
+    }
 }
 # [EXABIT-END]
