@@ -5,7 +5,9 @@ Toda alteração listada aqui possui marcadores `[EXABIT-START]` / `[EXABIT-END]
 
 ---
 
-## [1.5.3-exabit]
+## [1.5.4-exabit]
+
+*(Base oficial atualizada para `rustdesk/rustdesk` tag `1.5.4`, preservando todas as customizações abaixo.)*
 
 ### `[Exabit Branding]` Logo da Exabit na Tela Principal
 - **Objetivo:** Exibir a identidade visual da Exabit acima de **"Your Desktop" / "Sua Área de Trabalho"** via mecanismo nativo `loadLogo()`.

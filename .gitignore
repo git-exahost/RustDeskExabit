@@ -60,6 +60,7 @@ flutter/web/
 /third_party/libdrmtap/
 # Local git worktrees
 .worktrees/
+flutter/*.sh
 # Exabit local client-only secrets (never commit)
 scripts/exabit_client_secrets.ps1
 .env.exabit*
